@@ -6,7 +6,7 @@
 
 本仓库仅保留**最新已验证源码**，且仅有单一主分支 `main`。**严格不包含任何苹果二进制文件、不包含厂商专有固件 Blob、不包含任何 Apple ID / App Store 账号登录相关源码**。
 
-## 实机适配状态（`ios27-main-widgets27-005` + `loader022`）
+## 实机适配状态（`ios27-main-volkeys27-002` + `loader023`）
 
 | 子系统 | 状态 | 说明 |
 | --- | --- | --- |
@@ -14,6 +14,7 @@
 | CPU 与温控 | `device-verified` | SM8850 全 8 核在线、原生 arm64e PAC、`fast_pri` 超大核调度、完整 18 档频表、电池滞回温控梯 |
 | 内存与存储 | `device-verified` | 13 GiB 可用内存映射、独立 SMMU 上下文隔离、只读验签 UFS 根卷、128 GiB 持久 APFS Data 钉住文件 |
 | GPU（Adreno 840） | `device-verified` | 纯原生 Metal V2（`AIR -> NIR -> IR3 -> Gen8 PM4`，零 Turnip/Vulkan）、硬件 GPU IRQ 332、ARM64 NEON 真彩色 `YCbCr -> RGBA8`、Safari WebGL 2.0、天气着色器与交互地图 |
+| 触控与实体按键 | `device-verified` | 多点触控 HID + 独立内核 `NativeNezhaButtons` Consumer Control（`0x0c/0x01`）实体音量加/减与电源键，系统音量条与音频调节正常 |
 | 显示与灵动岛 | `device-verified` | SM8850 DPU 零拷贝硬件直通（`120.2 Hz` 扫描线 PLL）、横屏控制中心液态玻璃方向修复、亮度与 ALS、`iPhone19,3` 真灵动岛动态展开/横屏自动隐藏/截屏排除 |
 | 桌面小组件与图标缓存 | `device-verified` | `.csstore` 与 `IconsCache` 跨重启自愈持久（`0` 缺失单元、`0` 图标重渲、损坏 `.app/` 插件 `301 -> 0`）、桌面小组件与天气交互空气质量地图可用 |
 | 硬件编解码（Iris VPU 4.0） | `device-verified` | H.264/HEVC 硬件解码（`AVD`/`HEVCH8`）+ 录屏 HEVC 硬件编码（`7/7` 硅片自检通过） |

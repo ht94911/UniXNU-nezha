@@ -236,26 +236,29 @@ inputs = [
   "Xiaomi 17 Ultra touch controller over Qualcomm GENI SPI and physical volume/power buttons via SPMI/TLMM.",
 ]
 configuration = [
-  "offline-hid-input=1, offline-hid-home=1, sheng-touch-hid=1, nezha-input=1, nezha-touch=15.",
+  "offline-hid-input=1, offline-hid-home=1, sheng-touch-hid=1, nezha-input=1, nezha-touch=15, nezha-volup-home=0 (default on iOS 27).",
+  "Dedicated NativeNezhaButtons (Consumer Control 0x0c/0x01, 31-byte descriptor, 1-byte reportID=0) attached directly to in-kernel IOHIDEventDriver.",
 ]
 procedure = [
-  "Build nezha27-input and verify multi-touch tracking, gesture navigation, and button events in iOS 27.",
+  "Build nezha27-input and verify multi-touch tracking, gesture navigation, physical volume up/down HUD & audio volume control, and power key events in iOS 27.",
 ]
 findings = [
   "Coalescing same-contact motion while preserving down/up transitions keeps touch latency low and stable.",
+  "Splitting physical buttons into a dedicated NativeNezhaButtons : NativeHidInput service with matchPropertyTable() returning false prevents DriverKit AppleUserHIDEventDriver::Close() from clearing the interrupt callback.",
+  "Using pure 1-byte reportID=0 Consumer Control reports, boot stuck-key release gating, and FIFO key-edge draining makes physical volume up/down and system volume control work reliably with zero touch regression.",
 ]
 completion = [
-  "Multi-touch gestures, typing, scrolling, and system navigation work reliably on hardware.",
+  "Multi-touch gestures, typing, scrolling, physical volume up/down audio adjustment, and power button input work reliably on hardware.",
 ]
 limits = [
-  "Physical volume key Consumer Control DriverKit interaction is under active follow-up refinement.",
+  "Hardware mute/action switch is not present on Xiaomi 17 Ultra; volup_home=1 remains opt-in for legacy iPadOS 17 Hello screen navigation.",
 ]
 next_action = [
-  "Complete hardware verification of dedicated Consumer Control volume-key HID reports.",
+  "Keep Consumer Control HID descriptor and touch digitizer separation validated across future iOS builds.",
 ]
 evidence = [
-  { kind = "source", reference = "package/nezha27-input/NativeHidInput.cpp", result = "iOS 27 touch and button HID input driver for nezha." },
-  { kind = "device", reference = "docs/HARDWARE-VERIFICATION.md", command = "fastboot boot boot-final.img (ios27-main-widgets27-005)", revision = "f46b890c4d3e1d8d62fa38606030d900b834d6b2", result = "Verified responsive multi-touch input across Home Screen, Settings, Camera, Weather, and third-party apps." },
+  { kind = "source", reference = "package/nezha27-input/NativeHidInput.cpp", result = "Dedicated NativeNezhaButtons Consumer Control (0x0c/0x01) in-kernel IOHIDEventDriver + touch HID driver." },
+  { kind = "device", reference = "docs/HARDWARE-VERIFICATION.md", command = "fastboot boot boot-final.img (ios27-main-volkeys27-002 / loader023)", revision = "65eb4b415b9f6503178b63f71970783a7eb8eca9", result = "Verified physical volume up/down, system volume HUD, audio volume adjustment, and zero touch regression on hardware." },
 ]
 
 [[area]]

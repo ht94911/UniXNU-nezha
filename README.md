@@ -6,7 +6,7 @@ UniXNU Format 2 device repository for running **iOS 27.0.1 (`24A446`, arm64e, 4 
 
 This repository contains **only the latest verified source code** on a single `main` branch. It contains **no Apple binaries**, **no proprietary vendor firmware blobs**, and **no Apple ID / App Store account-login source code**.
 
-## Hardware Status (`ios27-main-widgets27-005` + `loader022`)
+## Hardware Status (`ios27-main-volkeys27-002` + `loader023`)
 
 | Subsystem | Status | Notes |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ This repository contains **only the latest verified source code** on a single `m
 | CPU & Thermal | `device-verified` | All 8 SM8850 cores, native arm64e PAC, `fast_pri` Prime-core scheduling, 18-level DVFS, battery hysteresis thermal ladder |
 | Memory & Storage | `device-verified` | 13 GiB RAM map, isolated SMMU banks, read-only verified UFS root, 128 GiB persistent APFS Data pinned file |
 | GPU (Adreno 840) | `device-verified` | Pure-Native Metal V2 (`AIR -> NIR -> IR3 -> Gen8 PM4`, zero Turnip/Vulkan), hardware IRQ 332, NEON true-color `YCbCr -> RGBA8`, Safari WebGL 2.0, Weather app shaders |
+| Touch & Physical Buttons | `device-verified` | Multi-touch HID + dedicated in-kernel `NativeNezhaButtons` Consumer Control (`0x0c/0x01`) physical volume up/down & power keys |
 | Display & Dynamic Island | `device-verified` | SM8850 DPU zero-copy direct scanout (`120.2 Hz` scanline PLL), landscape Liquid Glass fix, brightness + ALS, Dynamic Island (`iPhone19,3` / 62 pt / auto-hide / capture exclusion) |
 | Widgets & LaunchServices | `device-verified` | Persistent `.csstore` & `IconsCache` (`0` missing store units, `0` Metal re-renders, `301 -> 0` broken `.app/` plugins), Home Screen widgets & Weather interactive AQI map |
 | Video Codec (Iris VPU 4.0) | `device-verified` | Hardware H.264/HEVC decode (`AVD`/`HEVCH8`) + hardware HEVC screen-recording encode (`7/7` silicon selftest) |
