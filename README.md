@@ -4,7 +4,7 @@
 
 UniXNU Format 2 device repository for running **iOS 27.0.1 (`24A446`, arm64e, 4 KiB pages)** (and legacy **iPadOS 17.7.11 / `21H461`**) on the **Xiaomi 17 Ultra** (`nezha`, Qualcomm Snapdragon 8 Elite Gen 5 / **SM8850**, Adreno 840) through [UniXNU](https://github.com/UniXNU/UniXNU) and [unixnu.com](https://unixnu.com/).
 
-This repository contains **only the latest verified source code** on a single `main` branch. It contains **no Apple binaries**, **no proprietary vendor firmware blobs**, and **no Apple ID / App Store account-login source code**.
+This repository contains **only the latest verified source code**. It contains **no Apple binaries**, **no proprietary vendor firmware blobs**, and **no Apple ID / App Store account-login source code**.
 
 ## Hardware Status (`ios27-main-volkeys27-002` + `loader023`)
 
