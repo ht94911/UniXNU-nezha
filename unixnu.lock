@@ -1,0 +1,59 @@
+[source."ArmDTPlatform"]
+commit = "e8bd8d5de395c6cbc00d762c1bef57dbd15a448d"
+
+[source."ArmCpu"]
+commit = "42c850d574d20ad2f4e0eda483b2238875b57111"
+
+[source."XnuPrelink"]
+commit = "dde468a0dc0b9b876c60a4697f8a761c9fd59ddf"
+
+[source."DarwinBoot"]
+commit = "980cb3c640e5e3945384a42aef4b3e5173acbd07"
+
+[source."ShengUfs"]
+commit = "31f953f472bc6c06a0483585583283a7fb3ff2ce"
+
+[source."VirtioMmioBlock"]
+commit = "4e1013eb8c45077b57f8d38d61b389fe899ea1c3"
+
+[source."VerifiedRoot"]
+commit = "974f043d0c71ba2e60331483a41c6c6d35274ee3"
+
+[source."RamBlock"]
+commit = "847e7207056bd9d2b93543b43cc272fdf6ebf57d"
+
+[source."GopFramebuffer"]
+commit = "46de784793bef981aa94b00751e13c836bb9811a"
+
+[source."AppleKeyStoreState"]
+commit = "f08daaacce161c5eb462c5fc29fc3aded248e1a9"
+
+[source."SoftwareAES"]
+commit = "f0a748968973a1eb865d431e358cf1be902dbb11"
+
+[source."ArmSmmu4K"]
+commit = "caa70b01196ddc4c19f464076478aece48e1e389"
+
+[source."AdrenoFirmware"]
+commit = "20ad3d7aca14bd46aecab6335c780f5413fa054b"
+
+[source."AdrenoPM4"]
+commit = "282606b528b2595bc4274ea7490b62b323f35a5f"
+
+[source."Ath12kWifi"]
+commit = "aa9a1b024ffb5ca782fda6a4f43c23e32f5383af"
+
+[source."QcaBluetooth"]
+commit = "f61266ce4e54bafd0986f967201b0fcc77406f6f"
+
+[source."QcomIris"]
+commit = "99942ebc94a8c3bfff8217fae3c12af66b0a4817"
+
+[source."NativeIOA2Audio"]
+commit = "b96ef3d69b65cd8a63dbb682481dc4711539c235"
+
+[source."QcomBaseband"]
+commit = "22109ca67af785d751fa671517085ed6903aa885"
+
+[source."QcomGeniSpi"]
+commit = "eac47baefe6a5d2368a70351e6ad1b6361bedbe2"

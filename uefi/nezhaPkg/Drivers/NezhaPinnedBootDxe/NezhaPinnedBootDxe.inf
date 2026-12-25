@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION = 0x0001001B
+  BASE_NAME = NezhaPinnedBootDxe
+  FILE_GUID = e2e8192d-e617-4e5a-90d0-c10f003386bb
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = NezhaPinnedBootInitialize
+[Sources]
+  NezhaPinnedBootDxe.c
+  PinnedPolicy.h
+  PinnedSha256.h
+[Packages]
+  MdePkg/MdePkg.dec
+  nezhaPkg/nezha.dec
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  UefiDriverEntryPoint
+[Protocols]
+  gEfiBlockIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+[Guids]
+  gEfiEventExitBootServicesGuid
+[Depex]
+  TRUE

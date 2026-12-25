@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  DEC_SPECIFICATION = 0x0001001B
+  PACKAGE_NAME = nezhaPkg
+  PACKAGE_GUID = 9d8f2c41-7e53-4a1b-b6c2-3f0a8e5d7c19
+  PACKAGE_VERSION = 0.1
+[Includes]
+  Include
+[LibraryClasses]
+  NezhaDisplayLib|Include/NezhaDisplay.h
+[Guids]
+  gNezhaBootInfoGuid = {0x5f0e43a2, 0x6c1d, 0x4b8e, {0x9a, 0x41, 0x0d, 0x7e, 0x2b, 0x93, 0x5c, 0x18}}

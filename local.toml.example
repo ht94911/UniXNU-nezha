@@ -1,0 +1,27 @@
+# Copy to local.toml (ignored by Git) to override local source paths.
+# Relative paths are resolved from the root of this device repository.
+
+[[source]]
+kind = "soc"
+name = "sm8850"
+local = "soc"
+
+[[source]]
+kind = "driver"
+name = "GopFramebuffer"
+local = "drivers/GopFramebuffer"
+
+[[source]]
+kind = "driver"
+name = "RamBlock"
+local = "drivers/RamBlock"
+
+[[source]]
+kind = "driver"
+name = "ShengUfs"
+local = "drivers/ShengUfs"
+
+[[source]]
+kind = "driver"
+name = "SoftwareAES"
+local = "drivers/SoftwareAES"

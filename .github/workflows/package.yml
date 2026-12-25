@@ -1,0 +1,118 @@
+name: package
+
+# Format 2 device packaging workflow for Xiaomi 17 Ultra (nezha, SM8850).
+# Requires local/self-provided IPSW and vendor firmware inputs (never stored in Git).
+# Does not include any Apple ID / App Store account-login components.
+
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: "OS profile of the images"
+        type: choice
+        options: ["27", "17"]
+        default: "27"
+      unixnu_ref:
+        description: "UniXNU core ref (empty: main)"
+        type: string
+        default: ""
+      init_data:
+        description: "Create a NEW installation Data seed if none is supplied"
+        type: boolean
+        default: false
+      unique_chip_id:
+        description: "Optional 8-hex-digit platform seed (default: 00000001)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}-${{ inputs.os }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 360
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: resolve refs and build paths
+        id: refs
+        env:
+          INPUT_UNIXNU_REF: ${{ inputs.unixnu_ref }}
+          OS_INPUT: ${{ inputs.os }}
+        run: |
+          UNIXNU_REF="${INPUT_UNIXNU_REF:-main}"
+          if [ "$OS_INPUT" = "17" ]; then
+            OS_DIR="ipados-17.7.11-21H461"
+            CFG_DIR="nezha"
+          else
+            OS_DIR="ipados-27.0.1-24A446"
+            CFG_DIR="nezha_ios27"
+          fi
+          {
+            echo "unixnu_ref=$UNIXNU_REF"
+            echo "os_dir=$OS_DIR"
+            echo "cfg_dir=$CFG_DIR"
+            echo "work_dir=UniXNU/out/nezha/$OS_DIR/$CFG_DIR"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          path: device
+      - uses: actions/checkout@v4
+        with:
+          repository: UniXNU/UniXNU
+          ref: ${{ steps.refs.outputs.unixnu_ref }}
+          path: UniXNU
+          submodules: recursive
+
+      - name: select Xcode
+        run: |
+          XCODE_DEV=""
+          if [ -d "/Applications/Xcode_26.6.app/Contents/Developer" ]; then
+            XCODE_DEV="/Applications/Xcode_26.6.app/Contents/Developer"
+          else
+            LATEST_26=$(ls -d /Applications/Xcode_26.*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$LATEST_26" ] && [ -d "$LATEST_26/Contents/Developer" ]; then
+              XCODE_DEV="$LATEST_26/Contents/Developer"
+            elif [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
+              XCODE_DEV="/Applications/Xcode.app/Contents/Developer"
+            fi
+          fi
+          [ -n "$XCODE_DEV" ] || { echo "No usable Xcode installation found under /Applications" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$XCODE_DEV" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE_DEV" xcodebuild -version
+
+      - name: tools
+        run: |
+          brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+
+      - name: package
+        working-directory: device
+        env:
+          OS_PROFILE: ${{ inputs.os }}
+          INIT_DATA: ${{ inputs.init_data }}
+          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id }}
+        run: |
+          args=(--os "$OS_PROFILE" --unixnu ../UniXNU --skip-extract)
+          if [ "$INIT_DATA" = "true" ]; then
+            args+=(--init-data)
+          fi
+          scripts/package.sh "${args[@]}"
+
+      - name: upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: images-nezha-${{ inputs.os }}
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            ${{ steps.refs.outputs.work_dir }}/boot/boot.img
+            ${{ steps.refs.outputs.work_dir }}/payload/payload.img
+            ${{ steps.refs.outputs.work_dir }}/kernel/kernel.macho

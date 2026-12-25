@@ -1,0 +1,48 @@
+{
+  "source_basis": {
+    "module_revision": "c058ffe33175e49453e0c7ef49a3db0263714622",
+    "framework_revision": "d9e24fc82ce57fa99ede657cbdefbf1e37a7a2ce",
+    "device_revision": "6d955a35df80ab2b421a4aa74c7b8fe6df004530",
+    "soc_revision": "7279542eb460a5113b56657c85740a1a10aa3df9",
+    "note": "Original 76 UniXNU/sheng/SM8850 patches plus the declared optional-runtime gate. Nine real hook units are pinned; component selection/build flags are separate.",
+    "additional_device_patch_sha256": {
+      "zzzz-nezha-optional-runtime.patch": "0fb75b91889ce2f4251d65be02f2fecdeb1f70db857229d8d785a2b9710b574b"
+    },
+    "unattended27_worker_note": "Existing original27 I/O bindings retained;actual patched bsd_init adds exactly one board prepare/service call and declarations. New digest independently computed from applying that exact patch after the qualified87 chain.",
+    "gpu27_iobsd_hook": {
+      "patch_sha256": "d32bb0d5e678e5773786dcce90467e0258d844550b418b438e1548fb32392f79",
+      "main_usb_revision": "19030348ef06896231869795f91662572a3676fe",
+      "scope": "Three-line A840 call after actual IOKitBSDInit. USB implementation/patches and eight other hook units are byte-identical. Reverse GPU delta exactly restores prior nine-unit contract."
+    }
+  },
+  "source_sha256": {
+    "pexpert/arm/pe_kprintf.c": "eeccc8a8d5052797656096dac59ae77f89adc270fc4e538c4bb9d57ff2bc4717",
+    "osfmk/kern/debug.c": "fd749f59d773dac9cb95f8183ff9dece13f2ae2888f5da6f2efd9197acc9e5b0",
+    "osfmk/kern/printf.c": "eb848a67bd193fc11ef2fe7d82ebf9d6af3bf7f54ac6b4ea9eea0c2261be246c",
+    "osfmk/console/serial_console.c": "44a2c831532fb78eebbaee2681995cf6494f786dcef430c7885eaa5df0c81fe9",
+    "osfmk/console/serial_general.c": "106264ee7ce6885a4773daf90689c6f5394681c75d231a8a526668116cf6bb19",
+    "bsd/kern/bsd_init.c": "70e558b026cbe61a221cfeb221c228cc302c3027e939d7036c0f04eef09d3fbb",
+    "bsd/kern/subr_prf.c": "95919d5bf1569733e82ee86fd857a02faadec950e6fbd7d0052b8a4cddd55490",
+    "osfmk/arm/arm_init.c": "89964d713f5e45dd8ac02b18de008183034dc49a53e2b14ee019207eafb78e6b",
+    "osfmk/arm64/start.s": "07b85ea00c5b8b39a00b72e7f9aef2ab3e64f357333f39f636eb66bc5bd0f209"
+  },
+  "patched_sha256": {
+    "pexpert/arm/pe_kprintf.c": "62c43a4680c07c74b25ea31387612b9627805090f52697c0955840762b932969",
+    "osfmk/kern/debug.c": "8e43dbfe2ed5de7f36935523bba17aff3c0c0da0f302c773b44488b3df3e6b78",
+    "osfmk/kern/printf.c": "ba8b597287cfa136d439588c589954d88e546aa21759daaa35460337bd3aa652",
+    "osfmk/console/serial_console.c": "d450ef4dadb688bef4c7f1d93f1d5c51ef622736ea01a9ddec9b94e74f2386f4",
+    "osfmk/console/serial_general.c": "1bf247fef6e9f86886fbc384fdc407a472c6f752d1adb1ec1857e37a5dc854db",
+    "bsd/kern/bsd_init.c": "0d0282d34f9b1a55c1511d79b203cb640bcc0c8822a94e57d86daad46b7979af",
+    "bsd/kern/subr_prf.c": "9e6c50828732c600b285eea57eaa9922e3a1a0bc0da10f5f592c467b3119793a",
+    "osfmk/arm/arm_init.c": "821f4b8133a8dfee36909141fb1560d79a86aaa3cc30c5b9f780cbeef70171fd",
+    "osfmk/arm64/start.s": "a0e830d34e8ab4bc85ce093c5486394dc8419c52a065aa111495aa624e6227f6"
+  },
+  "original_darwin22_patch_sha256": {
+    "0001-qcom-usb-debug-console.patch": "e0cec294decee91dee5d662a852e82709b616a9b7d64f32f250a3034bb75b97a",
+    "0002-qcom-usb-debug-worker.patch": "c627302945c400f8c99c4122205a30627600108315bfe589abfde83522d07115",
+    "0003-qcom-usb-debug-msgbuf.patch": "5eb791dfd0cc6a0dbe312dab52893bcae00143d55cf37a4a127ee77054d22232",
+    "0004-qcom-usb-debug-early-log.patch": "e4c6af20aa25ee376ffab062bc40e03549d7e6ecb00e043b0b9fa5f82454350f"
+  },
+  "kernel_compiled": false,
+  "hardware_verified": false
+}

@@ -1,0 +1,171 @@
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
+@@ -108,6 +108,15 @@
+ #include <kern/zalloc.h>
+ #include <kern/ux_handler.h>            /* for ux_handler_setup() */
+ #include <kern/sched_hygiene.h>
++#if XNU_QCOM_USB_DEBUG
++#include <QcomXnuUsbDebug.h>
++#include <QcomUsbDiagnostic.h>
++#include <QcomEarlyLog.h>
++#include <kern/cpu_number.h>
++#include <kern/processor.h>
++#include <kern/debug.h>
++#include <os/log.h>
++#endif
+ 
+ #if (DEVELOPMENT || DEBUG)
+ #include <kern/debug.h>
+@@ -1312,11 +1321,152 @@
+ 	lock_trace = 1;
+ }
+ 
++#if XNU_QCOM_USB_DEBUG
++/* These real Mach-private declarations (kern/sched_prim.h and kern/thread.h)
++ * are hidden from BSD_BUILD; keep their exact Darwin25 prototypes here rather
++ * than changing the BSD translation unit's MACH_KERNEL_PRIVATE header ABI.
++ */
++extern processor_t thread_bind(processor_t processor);
++extern void thread_terminate_self(void);
++extern void nezha27_usb_control_prepare(void);
++extern void nezha27_usb_control_service(void);
++
++/* Normal-thread startup/polling for the existing module: no local DMA or
++ * controller algorithm, IRQ handler, filesystem or display-driver dependency.
++ * States: 0 unstarted, 1 creating, 2 running, 3 start/bind failure, 4 stopped.
++ */
++static unsigned int qcom_usb_worker_state;
++static volatile kern_return_t qcom_usb_worker_start_result;
++
++static void
++qcom_usb_worker_wait(void)
++{
++	uint64_t deadline;
++
++	/* Unlike delay_for_interval, this never selects a CPU-latency spin path.
++	 * Called with normal thread preemption/interrupt state, outside USB guards.
++	 */
++	clock_interval_to_deadline(5, NSEC_PER_MSEC, &deadline);
++	if (assert_wait_deadline((event_t)&qcom_usb_worker_state,
++	    THREAD_UNINT, deadline) == THREAD_WAITING) {
++		thread_block(THREAD_CONTINUE_NULL);
++	}
++}
++
++static void
++qcom_usb_worker(void *argument __unused, wait_result_t result __unused)
++{
++	struct qcom_usb_debug_status status = {0};
++	processor_t processor = cpu_to_processor(boot_cpu_id);
++	int control_enabled = 0;
++
++	thread_set_thread_name(current_thread(), "qcom-usb-debug");
++	/* Match sched_prim.c's master-processor binding and migration sequence.
++	 * The master CPU need not be logical CPU zero on a future SMP handoff.
++	 */
++	if (processor == PROCESSOR_NULL) {
++		__atomic_store_n(&qcom_usb_worker_state, 3u, __ATOMIC_RELEASE);
++		kprintf("QCOM USB WORKER master processor missing cpu=%d\n", boot_cpu_id);
++		goto stopped;
++	}
++	thread_bind(processor);
++	thread_block(THREAD_CONTINUE_NULL);
++	if (cpu_number() != boot_cpu_id) {
++		__atomic_store_n(&qcom_usb_worker_state, 3u, __ATOMIC_RELEASE);
++		kprintf("QCOM USB WORKER bind failed cpu=%d master=%d\n", cpu_number(), boot_cpu_id);
++		goto stopped;
++	}
++
++	/* USB003/004: allocate/map only after normal-thread boot-CPU binding.
++	 * Failure stays quarantined for this boot; never initialize in a console/IRQ. */
++	qcom_early_log_stage("usb_init_begin");
++	const int initialized = qcom_usb_debug_init();
++	qcom_early_log_stage("usb_init_end");
++	qcom_usb_debug_get_status(&status);
++	if (!initialized || status.phase != QCOM_USB_DEBUG_ACTIVE) {
++		kprintf("QCOM USB WORKER unavailable phase=%u error=%u\n", status.phase, status.error);
++		goto stopped;
++	}
++	qcom_usb_debug_worker_ready();
++	os_log_error(OS_LOG_DEFAULT, "QCOM MSGBUF CANARY v=1");
++	__atomic_store_n(&qcom_usb_worker_state, 2u, __ATOMIC_RELEASE);
++	kprintf("QCOM USB WORKER active cpu=%d period_ms=5 writer_mode=queued buffer=%llu\n",
++	    cpu_number(), status.buffer_capacity);
++	/* The short boot argument is evaluated only here, in the normal worker
++	 * context. Default profiles install no callback and consume no action.
++	 */
++	if (PE_parse_boot_argn("qcom-usb-ctl", &control_enabled, sizeof(control_enabled)) &&
++	    control_enabled == 1) {
++		nezha27_usb_control_prepare();
++		if (!qcom_usb_debug_control_start()) {
++			kprintf("QCOM USB CONTROL unavailable\n");
++		} else {
++			qcom_usb_debug_get_status(&status);
++			kprintf("QCOM USB CONTROL active hook=%u\n", status.control_hook_owned);
++		}
++	}
++	for (;;) {
++		/* The panic hook retains its separate bounded polling drain. */
++		if (panic_active()) {
++			break;
++		}
++		qcom_usb_debug_get_status(&status);
++		if (status.phase != QCOM_USB_DEBUG_ACTIVE) {
++			break;
++		}
++		qcom_usb_debug_poll();
++		/* Existing bounded control/provider work runs outside the USB guard.
++		 * No restart owner is installed or consumed in this profile. */
++		qcom_usb_debug_control_work();
++		qcom_usb_diag_service();
++		nezha27_usb_control_service();
++		qcom_usb_worker_wait();
++	}
++
++stopped:
++	qcom_usb_debug_worker_stopped();
++	if (__atomic_load_n(&qcom_usb_worker_state, __ATOMIC_ACQUIRE) != 3u) {
++		__atomic_store_n(&qcom_usb_worker_state, 4u, __ATOMIC_RELEASE);
++	}
++	thread_bind(PROCESSOR_NULL);
++	thread_terminate_self();
++}
++
++static void
++qcom_usb_start_worker_once(void)
++{
++	thread_t thread = THREAD_NULL;
++	unsigned int expected = 0;
++	int enabled = 0;
++	kern_return_t result;
++
++	if (!PE_parse_boot_argn("qcom-usb-debug", &enabled, sizeof(enabled)) || enabled != 1) {
++		return;
++	}
++	if (!__atomic_compare_exchange_n(&qcom_usb_worker_state, &expected, 1u,
++	    0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
++		return;
++	}
++	result = kernel_thread_start(qcom_usb_worker, NULL, &thread);
++	qcom_usb_worker_start_result = result;
++	if (result == KERN_SUCCESS) {
++		thread_deallocate(thread);
++	} else {
++		__atomic_store_n(&qcom_usb_worker_state, 3u, __ATOMIC_RELEASE);
++		/* A logger worker failure must not panic or abort the iOS startup. */
++		kprintf("QCOM USB WORKER start failed kr=%d\n", result);
++	}
++}
++#endif /* XNU_QCOM_USB_DEBUG */
++
+ kern_return_t
+ bsd_autoconf(void)
+ {
+ 	kprintf("bsd_autoconf: calling kminit\n");
+ 	kminit();
++#if XNU_QCOM_USB_DEBUG
++	qcom_usb_start_worker_once();
++#endif
+ 
+ 	/*
+ 	 * Early startup for bsd pseudodevices.

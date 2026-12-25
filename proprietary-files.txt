@@ -1,0 +1,38 @@
+# Xiaomi 17 Ultra (nezha, SM8850) non-redistributable local inputs.
+# ZERO Apple binaries and ZERO vendor proprietary firmware blobs are stored in Git.
+# Stage extracted device firmware locally under .cache/firmware/ (gitignored) before building.
+
+# --- Stock Xiaomi 17 Ultra (HyperOS / Android) vendor firmware inputs ---
+# Source: /vendor/firmware_mnt/image/ and /vendor/firmware/ on the owner's device.
+#
+# GPU (Adreno 840 / Gen8):
+#   gen80200_sqe.fw
+#   gen80200_gmu.bin
+#   gen80200_zap.mbn (or split zap.mdt + zap.b*)
+#
+# Wi-Fi 7 & Bluetooth (Qualcomm WCN7860 / Peach HW2.0):
+#   tmel_peach_20.elf
+#   amss.bin / m3.bin / board-2.bin (WCN7860 Peach HW2.0)
+#   hpnv*.bin / hpbtfw*.tlv (Bluetooth NVM & rampatch)
+#
+# Video Codec (Qualcomm Iris VPU 4.0):
+#   vpu40_p4.mbn
+#
+# Audio & Sensors (ADSP / AudioReach):
+#   adsp*.mbn / adsp*.b*
+#   ACDB / speaker calibration tables from /vendor/etc/acdbdata/
+#
+# Cellular Modem & GNSS (SM8850 SDX80 / MSS):
+#   modem.mdt / modem.b* (loaded by stock firmware / PIL; EFS & NV stay on-device)
+#
+# Camera Calibration (OVX10500U 1x, JN5 0.6x, HPE 3.2x, OV50M front):
+#   Read dynamically from on-device EEPROM / local calibration cache; never committed.
+#
+# Stock Device Tree:
+#   Boot image stock DTB (extracted locally from owner's HyperOS boot/vendor_boot; never committed).
+
+# --- Apple OS inputs (fetched locally by the user from official IPSW, never committed) ---
+# Primary iOS 27 target:
+#   iOS 27.0.1 build 24A446 (iPhone14,4 / D16AP donor OS/SystemOS/KernelCache/TrustCaches)
+# Optional legacy target:
+#   iPadOS 17.7.11 build 21H461 (iPad7,1 / J120AP donor OS/SystemOS/KernelCache/TrustCaches)

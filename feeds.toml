@@ -1,0 +1,127 @@
+# Versioned source identity for Xiaomi 17 Ultra (nezha, SM8850).
+# Local development overrides belong in the gitignored local.toml.
+
+[[source]]
+name = "sm8850"
+kind = "soc"
+local = "soc"
+
+[[source]]
+name = "ArmDTPlatform"
+kind = "driver"
+git = "https://github.com/UniXNU/ArmDTPlatform.git"
+commit = "e8bd8d5de395c6cbc00d762c1bef57dbd15a448d"
+
+[[source]]
+name = "ArmCpu"
+kind = "driver"
+git = "https://github.com/UniXNU/ArmCpu.git"
+commit = "42c850d574d20ad2f4e0eda483b2238875b57111"
+
+[[source]]
+name = "XnuPrelink"
+kind = "kit"
+git = "https://github.com/UniXNU/XnuPrelink.git"
+commit = "dde468a0dc0b9b876c60a4697f8a761c9fd59ddf"
+
+[[source]]
+name = "DarwinBoot"
+kind = "driver"
+git = "https://github.com/UniXNU/DarwinBoot.git"
+commit = "980cb3c640e5e3945384a42aef4b3e5173acbd07"
+
+[[source]]
+name = "ShengUfs"
+kind = "driver"
+git = "https://github.com/UniXNU/ShengUfs.git"
+commit = "31f953f472bc6c06a0483585583283a7fb3ff2ce"
+
+[[source]]
+name = "VirtioMmioBlock"
+kind = "driver"
+git = "https://github.com/UniXNU/VirtioMmioBlock.git"
+commit = "4e1013eb8c45077b57f8d38d61b389fe899ea1c3"
+
+[[source]]
+name = "VerifiedRoot"
+kind = "kit"
+git = "https://github.com/UniXNU/VerifiedRoot.git"
+commit = "974f043d0c71ba2e60331483a41c6c6d35274ee3"
+
+[[source]]
+name = "RamBlock"
+kind = "driver"
+git = "https://github.com/UniXNU/RamBlock.git"
+commit = "847e7207056bd9d2b93543b43cc272fdf6ebf57d"
+
+[[source]]
+name = "GopFramebuffer"
+kind = "driver"
+git = "https://github.com/UniXNU/GopFramebuffer.git"
+commit = "46de784793bef981aa94b00751e13c836bb9811a"
+
+[[source]]
+name = "AppleKeyStoreState"
+kind = "driver"
+git = "https://github.com/UniXNU/AppleKeyStoreState.git"
+commit = "f08daaacce161c5eb462c5fc29fc3aded248e1a9"
+
+[[source]]
+name = "SoftwareAES"
+kind = "driver"
+git = "https://github.com/UniXNU/SoftwareAES.git"
+commit = "f0a748968973a1eb865d431e358cf1be902dbb11"
+
+[[source]]
+name = "ArmSmmu4K"
+kind = "kit"
+git = "https://github.com/UniXNU/ArmSmmu4K.git"
+commit = "caa70b01196ddc4c19f464076478aece48e1e389"
+
+[[source]]
+name = "AdrenoFirmware"
+kind = "kit"
+git = "https://github.com/UniXNU/AdrenoFirmware.git"
+commit = "20ad3d7aca14bd46aecab6335c780f5413fa054b"
+
+[[source]]
+name = "AdrenoPM4"
+kind = "kit"
+git = "https://github.com/UniXNU/AdrenoPM4.git"
+commit = "282606b528b2595bc4274ea7490b62b323f35a5f"
+
+[[source]]
+name = "Ath12kWifi"
+kind = "driver"
+git = "https://github.com/UniXNU/Ath12kWifi.git"
+commit = "aa9a1b024ffb5ca782fda6a4f43c23e32f5383af"
+
+[[source]]
+name = "QcaBluetooth"
+kind = "driver"
+git = "https://github.com/UniXNU/QcaBluetooth.git"
+commit = "f61266ce4e54bafd0986f967201b0fcc77406f6f"
+
+[[source]]
+name = "QcomIris"
+kind = "driver"
+git = "https://github.com/UniXNU/QcomIris.git"
+commit = "99942ebc94a8c3bfff8217fae3c12af66b0a4817"
+
+[[source]]
+name = "NativeIOA2Audio"
+kind = "driver"
+git = "https://github.com/breezeczz/NativeIOA2Audio.git"
+commit = "b96ef3d69b65cd8a63dbb682481dc4711539c235"
+
+[[source]]
+name = "QcomBaseband"
+kind = "driver"
+git = "https://github.com/UniXNU/QcomBaseband.git"
+commit = "22109ca67af785d751fa671517085ed6903aa885"
+
+[[source]]
+name = "QcomGeniSpi"
+kind = "driver"
+git = "https://github.com/UniXNU/QcomGeniSpi.git"
+commit = "eac47baefe6a5d2368a70351e6ad1b6361bedbe2"

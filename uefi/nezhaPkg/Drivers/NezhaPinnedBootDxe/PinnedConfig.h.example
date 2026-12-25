@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+// Template configuration for NezhaPinnedBootDxe.
+// Copy to PinnedConfig.h (gitignored) and populate with your device's pinned
+// /data/unixnu/ios27/payload-main.img UFS physical extent map and per-chunk
+// SHA-256 verification table before building the inactive-slot UEFI loader.
+#ifndef NEZHA_PINNED_CONFIG_H_
+#define NEZHA_PINNED_CONFIG_H_
+
+#include <Uefi.h>
+#include "PinnedPolicy.h"
+
+#define PINNED_PAYLOAD_BYTES  (176ULL * 1024ULL * 1024ULL)
+#define PINNED_CHUNK_BYTES    (128U * 1024U)
+#define PINNED_CHUNK_COUNT    ((UINT32)(PINNED_PAYLOAD_BYTES / PINNED_CHUNK_BYTES))
+
+// Replace with your pinned file's FIEMAP extent table on userdata (LUN 0, 4 KiB LBA).
+static const PINNED_EXTENT mPinnedExtents[] = {
+  { 0ULL, 0ULL, 0ULL },
+};
+
+// Replace with SHA-256 digests (32 bytes per 128 KiB chunk) of your payload image.
+static const UINT8 mPinnedChunkHashes[1][32] = {
+  { 0 },
+};
+
+#endif

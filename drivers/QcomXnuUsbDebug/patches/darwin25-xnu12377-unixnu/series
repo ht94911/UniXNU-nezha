@@ -1,0 +1,5 @@
+# XNU12377 hooks after the pinned UniXNU/sheng consumer series.
+0001-qcom-usb-debug-console.patch
+0002-qcom-usb-debug-worker.patch
+0003-qcom-usb-debug-msgbuf.patch
+0004-qcom-usb-debug-early-log.patch

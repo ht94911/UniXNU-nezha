@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION = 0x0001001B
+  BASE_NAME = NezhaBdsDxe
+  FILE_GUID = e87041ab-a384-408d-a90c-6031be2c79d7
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = NezhaBdsInitialize
+
+[Sources]
+  NezhaBdsDxe.c
+  NezhaBootOption.c
+  NezhaBootOption.h
+  NezhaUniXnuBoot.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  nezhaPkg/nezha.dec
+  UniXNUPkg/UniXNUPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  PcdLib
+  PrintLib
+  NezhaDisplayLib
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  UefiLib
+  BaseMemoryLib
+  HobLib
+  DebugLib
+  MemoryAllocationLib
+
+[Pcd]
+  gUniXNUPkgTokenSpaceGuid.PcdUniXNUApplicationFile
+
+[Guids]
+  gEfiGlobalVariableGuid
+  gFdtTableGuid
+  gFdtHobGuid
+  gEfiEndOfDxeEventGroupGuid
+
+[Protocols]
+  gEfiLoadedImageProtocolGuid
+  gEfiBdsArchProtocolGuid
+  gEfiSimpleTextOutProtocolGuid
+  gEfiSimpleTextInProtocolGuid
+
+[Depex]
+  TRUE
