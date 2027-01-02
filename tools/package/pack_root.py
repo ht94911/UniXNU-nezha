@@ -41,7 +41,7 @@ def main() -> int:
             raise SystemExit(f"{src}: size {size} must be positive and 4 KiB aligned")
         layout.append((name, src, cursor, size))
         cursor += align_up(size, MIB)
-    total = cursor
+    total = align_up(cursor, 2 * MIB)  # 2 MiB aligned for `pinfile create`
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     entries = []

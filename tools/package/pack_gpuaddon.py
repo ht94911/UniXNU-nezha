@@ -352,7 +352,7 @@ def build_default_audio_tunings() -> dict[str, tuple[int, bytes]]:
         cfgs[r] = {"graph": "nezha_microphone", "austrip": "nezha_microphone", "propstrip": "nezha_microphone",
                    "chainType": "dflt", "busChannelCounts": [[1, 1]]}
     cfgs["actuator_general"] = {"graph": "actuator_general", "austrip": "actuator_general",
-                                "propstrip": "actuator_general", "chainType": "dflt", "busChannelCounts": [[2, 1]]}
+                                "chainType": "dflt", "busChannelCounts": [[2, 1]]}
     graph_cfg = {"CommonData": {"tuningPath": "/Library/Audio/Tunings/AID8001/VAD",
                                 "presetPath": "/Library/Audio/Tunings/AID8001/AU", "tuningFilePrefix": ""},
                  "Configurations": cfgs}

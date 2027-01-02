@@ -342,6 +342,7 @@ def build_camera(out_dir: Path, work_dir: Path, ios_sdk: str) -> None:
 
     # 5. Generate NezhaCameraModel.plist
     run([sys.executable, str(cam_root / "make-camera-model.py"),
+         "--front", "--light",
          "--out", str(media_dir / "NezhaCameraModel.plist")])
 
 

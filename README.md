@@ -124,7 +124,10 @@ python3 tools/package/pack_ramdisk.py pack \
 Build `tools/pinfile/pinfile.c` for Android `arm64`, push it to `/data/local/tmp/pinfile`, allocate preallocated pinned files under `/data/unixnu/ios27/` (zero repartitioning), write `root.img` and `baseband.img` directly to their blocks with `pinfile rawwrite`, mark read-only images immutable (`chattr +i`), and export their exact UFS extent maps:
 
 ```bash
-# On device (root shell):
+# On device (root shell) — allocate pinned files, write images, lock read-only files, and export extents:
+/data/local/tmp/pinfile create /data/unixnu/ios27/root.img 14920
+/data/local/tmp/pinfile create /data/unixnu/ios27/baseband.img 176
+/data/local/tmp/pinfile create /data/unixnu/ios27/data.img 65536
 /data/local/tmp/pinfile extents /data/unixnu/ios27/root.img --json > root-extents.json
 /data/local/tmp/pinfile extents /data/unixnu/ios27/data.img --json > data-extents.json
 /data/local/tmp/pinfile extents /data/unixnu/ios27/baseband.img --json > baseband-extents.json
@@ -145,7 +148,8 @@ cp /path/to/UniXNU-nezha/local_manifests/nezha.xml .repo/local_manifests/
 repo sync -j8
 
 # Embed your own RSA-3072 public key from Step 2
-cp /path/to/work/keys/owner-public.pem device/xiaomi/nezha/owner-public.pem
+mkdir -p device/xiaomi/nezha/local
+cp /path/to/work/keys/owner-public.pem device/xiaomi/nezha/local/ios27-root-owner-public.pem
 
 source build/envsetup.sh
 lunch uni_nezha-ios27-reference
@@ -175,7 +179,7 @@ python3 tools/package/build_uefi.py \
 
 ### Step 5: Assemble the Complete Boot Image
 
-Run the unified packager to inject all 6 firmware sections (including ACDB audio graphs, sensor ustar, and camera CSIPHY/Chromatix profiles), perform strict 38-component prelink + HMAC sealing, finalize `kernel.macho.adt`, build `kernel.macho.gpuaddon` + `kernel.macho.trustcache`, and emit `boot-final.img` + `payload.img`:
+Run the unified packager to inject all 6 firmware sections (including ACDB audio graphs, sensor ustar, and camera CSIPHY/Chromatix profiles), perform strict 38-component prelink + HMAC sealing, finalize `kernel.macho.adt`, build `kernel.macho.gpuaddon` + `kernel.macho.trustcache`, and emit `boot.img` + `payload.img`:
 
 ```bash
 python3 tools/package/build_image.py \
@@ -200,9 +204,9 @@ python3 tools/package/build_image.py \
     --out-dir ./work/out
 ```
 
-> **Note on Baseband**: Omit `--baseband-extents` and `--baseband-image` to build a Wi-Fi-only image; `pack_adt.py` automatically disables `/baseband` and `CommCenter` when cellular is not configured.
+> **Note on Baseband**: Omit `--baseband-extents` and `--baseband-image` to build a Wi-Fi-only image; `pack_adt.py` automatically disables `/baseband` when cellular is not configured.
 >
-> **Note on Optional Overlays**: External userspace overlays or dylib injections can be layered cleanly via `--extra-userland DIR` and `--patch-dylib <path-in-os-root>:<dylib-install-path>` (repeatable).
+> **Note on Optional Overlays**: External userspace overlays or dylib injections can be layered cleanly via `--extra-userland DIR`, `--patch-dylib <path-in-os-root>:<addon-rel-path>:<dylib-install-path>[:weak]`, and `--extra-boot-args <arg>` (all repeatable).
 
 ### Step 6: Non-Destructive Temporary Boot
 
@@ -210,7 +214,7 @@ Never flash `boot_a` or modify Android partitions. Boot directly into RAM:
 
 ```bash
 adb reboot bootloader
-fastboot boot ./work/out/image/boot-final.img
+fastboot boot ./work/out/image/boot.img
 ```
 
 Rebooting or shutting down returns cleanly to Android HyperOS.

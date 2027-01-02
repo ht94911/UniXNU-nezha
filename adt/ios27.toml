@@ -245,9 +245,10 @@ target-type = "D16"
 compatible = "D16AP"
 
 [adt.product.string]
-model = "iPhone19,3"
-product-soc-name = "Snapdragon 8 Elite Gen 5"
 artwork-display-gamut = "sRGB"
+
+[adt.product.bytes]
+product-id = "e153ccb9f39350dfd963a37f6de50e33b9f05607"
 
 [adt.chosen.string]
 osenvironment = "main"

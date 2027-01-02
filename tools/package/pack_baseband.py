@@ -119,7 +119,7 @@ def build_nbarch01(files: dict[str, bytes]) -> tuple[bytes, str]:
         payload = files[name]
         layout.append((name, cursor, payload))
         cursor = align_up(cursor + len(payload), NB_BLOCK)
-    total = cursor
+    total = align_up(cursor, 2 << 20)  # 2 MiB aligned to match `pinfile create PATH SIZE_MB` (even MiB / F2FS segment)
 
     out = bytearray(total)
     struct.pack_into(

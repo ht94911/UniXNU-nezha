@@ -63,6 +63,9 @@ class AdtNode:
         if self.get_prop(name) is None:
             self.props.append((name, val))
 
+    def del_prop(self, name: str) -> None:
+        self.props = [(k, v) for k, v in self.props if k != name]
+
     def child(self, name: str, create: bool = False) -> "AdtNode | None":
         target = name.encode("utf-8") + b"\x00"
         for ch in self.children:
@@ -199,16 +202,19 @@ def merge_protected_extents(paths: list[Path]) -> tuple[list[tuple[int, int, int
 
 
 def verify_disjoint_maps(named_runs: dict[str, list[tuple[int, int, int]]]) -> None:
-    spans: list[tuple[int, int, str]] = []
-    for label, runs in named_runs.items():
-        for _, p, n in runs:
-            spans.append((p, p + n, label))
-    spans.sort()
-    for (a0, a1, la), (b0, b1, lb) in zip(spans, spans[1:]):
-        if a1 > b0:
-            raise SystemExit(
-                f"FATAL: Pinned UFS extent overlap between {la} ([{a0:#x}, {a1:#x})) and {lb} ([{b0:#x}, {b1:#x}))"
-            )
+    def _check_pair(la: str, lb: str) -> None:
+        if la not in named_runs or lb not in named_runs:
+            return
+        spans = [(p, p + n, la) for _, p, n in named_runs[la]] + [(p, p + n, lb) for _, p, n in named_runs[lb]]
+        spans.sort()
+        for (a0, a1, x), (b0, b1, y) in zip(spans, spans[1:]):
+            if a1 > b0:
+                raise SystemExit(
+                    f"FATAL: Pinned UFS extent overlap between {x} ([{a0:#x}, {a1:#x})) and {y} ([{b0:#x}, {b1:#x}))"
+                )
+    for la, lb in (("data", "root"), ("data", "protected"), ("data", "baseband"),
+                   ("baseband", "root"), ("baseband", "protected")):
+        _check_pair(la, lb)
 
 
 def sha256_file(path: Path) -> bytes:
@@ -282,6 +288,8 @@ def main() -> int:
 
     # 4. /product (iPhone 18 Pro Max / D16AP UI geometry & capabilities)
     prod = root.child("product", create=True)
+    prod.del_prop("model")
+    prod.del_prop("product-soc-name")
     prod.set_prop("artwork-device-idiom", cstr("phone"))
     prod.set_prop("artwork-device-subtype", u32(2868))
     prod.set_prop("artwork-scale-factor", u32(3))
@@ -291,7 +299,9 @@ def main() -> int:
     prod.set_prop("product-name", cstr("iPhone 18 Pro Max"))
     prod.set_prop("udid-version", u32(2))
     prod.set_prop("unique-model", cstr("D16AP"))
-    prod.ensure_prop("product-id", os.urandom(20))
+    # Canonical iPhone14,4 (D16AP) product-id from donor DeviceTree.d16ap;
+    # required by VirtualAudio routing/haptics, CommCenter, and locationd GNSS.
+    prod.set_prop("product-id", bytes.fromhex("e153ccb9f39350dfd963a37f6de50e33b9f05607"))
     paudio = prod.child("audio", create=True)
     paudio.set_prop("acoustic-id", u32(0x1F41))
     pcam = prod.child("camera", create=True)
@@ -405,12 +415,17 @@ def main() -> int:
         print(f"[ADT] Injected unixnu-data-extents ({len(runs)} runs, {blks} blocks)")
     if args.data_volume_uuid:
         chosen.set_prop("unixnu-data-volume-uuid", cstr(args.data_volume_uuid))
-    if args.protected_extents:
-        runs, blks = merge_protected_extents(args.protected_extents)
+    prot_inputs = list(args.protected_extents)
+    if args.root_extents and prot_inputs:
+        root_res = args.root_extents.resolve()
+        if all(p.resolve() != root_res for p in prot_inputs):
+            prot_inputs.insert(0, args.root_extents)
+    if prot_inputs:
+        runs, blks = merge_protected_extents(prot_inputs)
         active_maps["protected"] = runs
         chosen.set_prop("unixnu-protected-extents", encode_runs(runs))
         chosen.set_prop("unixnu-protected-blocks", u64(blks))
-        print(f"[ADT] Injected unixnu-protected-extents ({len(runs)} runs across {len(args.protected_extents)} files, {blks} blocks)")
+        print(f"[ADT] Injected unixnu-protected-extents ({len(runs)} runs across {len(prot_inputs)} files, {blks} blocks)")
     if args.baseband_extents:
         bb_sha_bytes: bytes | None = None
         if args.baseband_sha256:

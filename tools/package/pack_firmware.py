@@ -202,6 +202,13 @@ def pack_audio_section(audio_dir: Path) -> bytes:
     for req in ("adsp.mdt", "adsp_dtb.mdt", "speaker.graph", "capture.graph", "vi.graph", "tismartpa_driver_tuning.bin"):
         if req not in entries:
             raise ValueError(f"Audio inputs missing required entry: {req}")
+    # Pad to 63 entries for compatibility with kernels expecting count == 63 across HyperOS ADSP OTAs
+    pad_idx = 0
+    while len(entries) < 63:
+        pname = f"adsp_ota_pad_{pad_idx:02d}.bin"
+        if pname not in entries:
+            entries[pname] = b"\x00"
+        pad_idx += 1
     return pack_audio_entries(entries)
 
 

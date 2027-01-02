@@ -124,7 +124,10 @@ python3 tools/package/pack_ramdisk.py pack \
 编译 `tools/pinfile/pinfile.c` 并推送至 `/data/local/tmp/pinfile`，在 `/data/unixnu/ios27/` 下预分配钉住文件（不动任何安卓分区），通过 `pinfile rawwrite` 将 `root.img` 与 `baseband.img` 写入各自物理块，对只读镜像设置不可变属性（`chattr +i`），并导出物理块表：
 
 ```bash
-# 在手机 root shell 中执行：
+# 在手机 root shell 中执行（预分配钉住文件、裸块写入并导出物理块表）：
+/data/local/tmp/pinfile create /data/unixnu/ios27/root.img 14920
+/data/local/tmp/pinfile create /data/unixnu/ios27/baseband.img 176
+/data/local/tmp/pinfile create /data/unixnu/ios27/data.img 65536
 /data/local/tmp/pinfile extents /data/unixnu/ios27/root.img --json > root-extents.json
 /data/local/tmp/pinfile extents /data/unixnu/ios27/data.img --json > data-extents.json
 /data/local/tmp/pinfile extents /data/unixnu/ios27/baseband.img --json > baseband-extents.json
@@ -145,7 +148,8 @@ cp /path/to/UniXNU-nezha/local_manifests/nezha.xml .repo/local_manifests/
 repo sync -j8
 
 # 嵌入第二步生成的机主 RSA-3072 公钥
-cp /path/to/work/keys/owner-public.pem device/xiaomi/nezha/owner-public.pem
+mkdir -p device/xiaomi/nezha/local
+cp /path/to/work/keys/owner-public.pem device/xiaomi/nezha/local/ios27-root-owner-public.pem
 
 source build/envsetup.sh
 lunch uni_nezha-ios27-reference
@@ -175,7 +179,7 @@ python3 tools/package/build_uefi.py \
 
 ### 第五步：一键组装完整启动镜像
 
-执行统一打包入口，自动完成 6 个内核固件段打包（含 ACDB 音频图、传感器 ustar、相机 CSIPHY/Chromatix 模组）、严格 38 组件预链接、HMAC 封签、设备树补全、用户态叠加与 TrustCache 构建，最终输出 `boot-final.img` 与 `payload.img`：
+执行统一打包入口，自动完成 6 个内核固件段打包（含 ACDB 音频图、传感器 ustar、相机 CSIPHY/Chromatix 模组）、严格 38 组件预链接、HMAC 封签、设备树补全、用户态叠加与 TrustCache 构建，最终输出 `boot.img` 与 `payload.img`：
 
 ```bash
 python3 tools/package/build_image.py \
@@ -200,9 +204,9 @@ python3 tools/package/build_image.py \
     --out-dir ./work/out
 ```
 
-> **基带开关说明**：如仅需 Wi-Fi 环境，省略 `--baseband-extents` 与 `--baseband-image` 即可，`pack_adt.py` 会自动关闭 `/baseband` 与 `CommCenter` 配置。
+> **基带开关说明**：如仅需 Wi-Fi 环境，省略 `--baseband-extents` 与 `--baseband-image` 即可，`pack_adt.py` 会自动关闭 `/baseband` 配置。
 >
-> **扩展用户态叠加说明**：如需叠加额外的第三方用户态组件或动态库注入，可通过可重复参数 `--extra-userland DIR` 与 `--patch-dylib <OS内路径>:<注入库路径>` 接入。
+> **扩展用户态叠加说明**：如需叠加额外的第三方用户态组件或动态库注入，可通过可重复参数 `--extra-userland DIR`、`--patch-dylib <OS内路径>:<overlay内路径>:<注入库路径>[:weak]` 与 `--extra-boot-args <参数>` 接入。
 
 ### 第六步：无损临时启动
 
@@ -210,7 +214,7 @@ python3 tools/package/build_image.py \
 
 ```bash
 adb reboot bootloader
-fastboot boot ./work/out/image/boot-final.img
+fastboot boot ./work/out/image/boot.img
 ```
 
 重启或关机后自动返回原厂 Android HyperOS。

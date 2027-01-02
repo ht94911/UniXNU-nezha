@@ -188,22 +188,25 @@ def main() -> int:
     # 5. FAT32 payload.img + Android boot-final.img
     bt_cmd = [
         sys.executable, str(PKG_DIR / "pack_bootimg.py"),
+        "--board-config", str(args.board_config),
         "--kernel", str(fw_out / "kernel.macho"),
         "--adt", str(adt_path),
+        "--hmac-json", str(fw_out / "kernel.macho.crypto-hmac.json"),
         "--gpuaddon", str(addon_path),
         "--trustcache", str(tc_path),
         "--vroot", str(args.vroot),
         "--scratch-data", str(args.scratch_data),
-        "--boot-args", boot_args,
         "--out-dir", str(boot_out),
     ]
+    for ea in args.extra_boot_args:
+        bt_cmd += ["--extra-boot-args", ea]
     if args.boot_prefix:
         bt_cmd += ["--boot-prefix", str(args.boot_prefix)]
     if args.shim and args.uefi_fd:
         bt_cmd += ["--shim", str(args.shim), "--uefi-fd", str(args.uefi_fd)]
     run_step(bt_cmd)
 
-    print(f"\n[DONE] Clean-room image ready at: {boot_out / 'boot-final.img'}")
+    print(f"\n[DONE] Clean-room image ready at: {boot_out / 'boot.img'}")
     return 0
 
 
